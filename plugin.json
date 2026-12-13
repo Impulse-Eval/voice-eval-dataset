@@ -1,0 +1,12 @@
+{
+  "name": "voice-eval-dataset",
+  "version": "0.1.0",
+  "description": "Create eval datasets for voice AI agents from the agent's system prompt and tool list. The host agent writes the cases; bundled stdlib-only scripts plan coverage, validate, dedupe and report.",
+  "author": {
+    "name": "voice-eval-dataset contributors"
+  },
+  "homepage": "https://testvoiceai.live",
+  "license": "Apache-2.0",
+  "keywords": ["voice", "evals", "testing", "dataset", "voice-agent", "hinglish", "tamil", "hindi"],
+  "skills": ["./voice-eval-dataset"]
+}

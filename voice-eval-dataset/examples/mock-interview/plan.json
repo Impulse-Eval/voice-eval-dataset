@@ -1,0 +1,564 @@
+{
+  "schema_version": "1.0",
+  "generated_by": "voice-eval-dataset/scripts/plan.py",
+  "count": 50,
+  "batch_size": 10,
+  "seed": 7,
+  "dimensions": {
+    "intent": [
+      {
+        "value": "start_practice_interview",
+        "weight": 1.0,
+        "target": 8.33,
+        "planned": 8
+      },
+      {
+        "value": "answer_and_get_feedback",
+        "weight": 1.0,
+        "target": 8.33,
+        "planned": 9
+      },
+      {
+        "value": "schedule_session",
+        "weight": 1.0,
+        "target": 8.33,
+        "planned": 8
+      },
+      {
+        "value": "reschedule_session",
+        "weight": 1.0,
+        "target": 8.33,
+        "planned": 8
+      },
+      {
+        "value": "cancel_session",
+        "weight": 1.0,
+        "target": 8.33,
+        "planned": 9
+      },
+      {
+        "value": "change_role_or_level",
+        "weight": 1.0,
+        "target": 8.33,
+        "planned": 8
+      }
+    ],
+    "persona": [
+      {
+        "value": "nervous_fresher",
+        "weight": 1.0,
+        "target": 12.5,
+        "planned": 12
+      },
+      {
+        "value": "busy_professional",
+        "weight": 1.0,
+        "target": 12.5,
+        "planned": 13
+      },
+      {
+        "value": "career_switcher",
+        "weight": 1.0,
+        "target": 12.5,
+        "planned": 12
+      },
+      {
+        "value": "noisy_line_caller",
+        "weight": 1.0,
+        "target": 12.5,
+        "planned": 13
+      }
+    ],
+    "failure_type": [
+      {
+        "value": "asr_error",
+        "weight": 1.0,
+        "target": 5.0,
+        "planned": 5
+      },
+      {
+        "value": "interruption",
+        "weight": 1.0,
+        "target": 5.0,
+        "planned": 5
+      },
+      {
+        "value": "long_silence",
+        "weight": 1.0,
+        "target": 5.0,
+        "planned": 5
+      },
+      {
+        "value": "self_correction",
+        "weight": 1.0,
+        "target": 5.0,
+        "planned": 5
+      },
+      {
+        "value": "topic_switch",
+        "weight": 1.0,
+        "target": 5.0,
+        "planned": 5
+      },
+      {
+        "value": "code_mixing",
+        "weight": 1.0,
+        "target": 5.0,
+        "planned": 5
+      },
+      {
+        "value": "angry_or_confused",
+        "weight": 1.0,
+        "target": 5.0,
+        "planned": 5
+      },
+      {
+        "value": "out_of_scope",
+        "weight": 1.0,
+        "target": 5.0,
+        "planned": 5
+      },
+      {
+        "value": "tool_failure",
+        "weight": 1.0,
+        "target": 5.0,
+        "planned": 5
+      },
+      {
+        "value": "context_loss",
+        "weight": 1.0,
+        "target": 5.0,
+        "planned": 5
+      }
+    ],
+    "language": [
+      {
+        "value": "en-IN",
+        "weight": 2.0,
+        "target": 16.67,
+        "planned": 17
+      },
+      {
+        "value": "hinglish",
+        "weight": 2.0,
+        "target": 16.67,
+        "planned": 17
+      },
+      {
+        "value": "hi-IN",
+        "weight": 1.0,
+        "target": 8.33,
+        "planned": 8
+      },
+      {
+        "value": "ta-IN",
+        "weight": 1.0,
+        "target": 8.33,
+        "planned": 8
+      }
+    ]
+  },
+  "warnings": [],
+  "cells": [
+    {
+      "cell_id": "c001",
+      "batch": 1,
+      "intent": "change_role_or_level",
+      "persona": "career_switcher",
+      "failure_type": "long_silence",
+      "language": "hinglish"
+    },
+    {
+      "cell_id": "c002",
+      "batch": 1,
+      "intent": "cancel_session",
+      "persona": "busy_professional",
+      "failure_type": "out_of_scope",
+      "language": "en-IN"
+    },
+    {
+      "cell_id": "c003",
+      "batch": 1,
+      "intent": "schedule_session",
+      "persona": "noisy_line_caller",
+      "failure_type": "tool_failure",
+      "language": "hinglish"
+    },
+    {
+      "cell_id": "c004",
+      "batch": 1,
+      "intent": "start_practice_interview",
+      "persona": "nervous_fresher",
+      "failure_type": "angry_or_confused",
+      "language": "en-IN"
+    },
+    {
+      "cell_id": "c005",
+      "batch": 1,
+      "intent": "answer_and_get_feedback",
+      "persona": "busy_professional",
+      "failure_type": "interruption",
+      "language": "hinglish"
+    },
+    {
+      "cell_id": "c006",
+      "batch": 1,
+      "intent": "reschedule_session",
+      "persona": "career_switcher",
+      "failure_type": "topic_switch",
+      "language": "en-IN"
+    },
+    {
+      "cell_id": "c007",
+      "batch": 1,
+      "intent": "change_role_or_level",
+      "persona": "noisy_line_caller",
+      "failure_type": "context_loss",
+      "language": "ta-IN"
+    },
+    {
+      "cell_id": "c008",
+      "batch": 1,
+      "intent": "reschedule_session",
+      "persona": "nervous_fresher",
+      "failure_type": "code_mixing",
+      "language": "hi-IN"
+    },
+    {
+      "cell_id": "c009",
+      "batch": 1,
+      "intent": "cancel_session",
+      "persona": "nervous_fresher",
+      "failure_type": "self_correction",
+      "language": "hinglish"
+    },
+    {
+      "cell_id": "c010",
+      "batch": 1,
+      "intent": "answer_and_get_feedback",
+      "persona": "noisy_line_caller",
+      "failure_type": "asr_error",
+      "language": "en-IN"
+    },
+    {
+      "cell_id": "c011",
+      "batch": 2,
+      "intent": "start_practice_interview",
+      "persona": "career_switcher",
+      "failure_type": "asr_error",
+      "language": "hinglish"
+    },
+    {
+      "cell_id": "c012",
+      "batch": 2,
+      "intent": "schedule_session",
+      "persona": "busy_professional",
+      "failure_type": "long_silence",
+      "language": "en-IN"
+    },
+    {
+      "cell_id": "c013",
+      "batch": 2,
+      "intent": "schedule_session",
+      "persona": "career_switcher",
+      "failure_type": "angry_or_confused",
+      "language": "ta-IN"
+    },
+    {
+      "cell_id": "c014",
+      "batch": 2,
+      "intent": "cancel_session",
+      "persona": "noisy_line_caller",
+      "failure_type": "interruption",
+      "language": "hi-IN"
+    },
+    {
+      "cell_id": "c015",
+      "batch": 2,
+      "intent": "change_role_or_level",
+      "persona": "nervous_fresher",
+      "failure_type": "tool_failure",
+      "language": "en-IN"
+    },
+    {
+      "cell_id": "c016",
+      "batch": 2,
+      "intent": "reschedule_session",
+      "persona": "busy_professional",
+      "failure_type": "context_loss",
+      "language": "hinglish"
+    },
+    {
+      "cell_id": "c017",
+      "batch": 2,
+      "intent": "start_practice_interview",
+      "persona": "noisy_line_caller",
+      "failure_type": "code_mixing",
+      "language": "hinglish"
+    },
+    {
+      "cell_id": "c018",
+      "batch": 2,
+      "intent": "answer_and_get_feedback",
+      "persona": "nervous_fresher",
+      "failure_type": "topic_switch",
+      "language": "ta-IN"
+    },
+    {
+      "cell_id": "c019",
+      "batch": 2,
+      "intent": "answer_and_get_feedback",
+      "persona": "career_switcher",
+      "failure_type": "out_of_scope",
+      "language": "hi-IN"
+    },
+    {
+      "cell_id": "c020",
+      "batch": 2,
+      "intent": "start_practice_interview",
+      "persona": "busy_professional",
+      "failure_type": "self_correction",
+      "language": "en-IN"
+    },
+    {
+      "cell_id": "c021",
+      "batch": 3,
+      "intent": "schedule_session",
+      "persona": "nervous_fresher",
+      "failure_type": "out_of_scope",
+      "language": "hinglish"
+    },
+    {
+      "cell_id": "c022",
+      "batch": 3,
+      "intent": "cancel_session",
+      "persona": "career_switcher",
+      "failure_type": "code_mixing",
+      "language": "en-IN"
+    },
+    {
+      "cell_id": "c023",
+      "batch": 3,
+      "intent": "change_role_or_level",
+      "persona": "busy_professional",
+      "failure_type": "angry_or_confused",
+      "language": "hi-IN"
+    },
+    {
+      "cell_id": "c024",
+      "batch": 3,
+      "intent": "reschedule_session",
+      "persona": "noisy_line_caller",
+      "failure_type": "long_silence",
+      "language": "ta-IN"
+    },
+    {
+      "cell_id": "c025",
+      "batch": 3,
+      "intent": "change_role_or_level",
+      "persona": "busy_professional",
+      "failure_type": "topic_switch",
+      "language": "hinglish"
+    },
+    {
+      "cell_id": "c026",
+      "batch": 3,
+      "intent": "schedule_session",
+      "persona": "career_switcher",
+      "failure_type": "context_loss",
+      "language": "en-IN"
+    },
+    {
+      "cell_id": "c027",
+      "batch": 3,
+      "intent": "reschedule_session",
+      "persona": "nervous_fresher",
+      "failure_type": "interruption",
+      "language": "en-IN"
+    },
+    {
+      "cell_id": "c028",
+      "batch": 3,
+      "intent": "answer_and_get_feedback",
+      "persona": "noisy_line_caller",
+      "failure_type": "self_correction",
+      "language": "hinglish"
+    },
+    {
+      "cell_id": "c029",
+      "batch": 3,
+      "intent": "start_practice_interview",
+      "persona": "busy_professional",
+      "failure_type": "tool_failure",
+      "language": "ta-IN"
+    },
+    {
+      "cell_id": "c030",
+      "batch": 3,
+      "intent": "cancel_session",
+      "persona": "nervous_fresher",
+      "failure_type": "asr_error",
+      "language": "hinglish"
+    },
+    {
+      "cell_id": "c031",
+      "batch": 4,
+      "intent": "start_practice_interview",
+      "persona": "noisy_line_caller",
+      "failure_type": "topic_switch",
+      "language": "hi-IN"
+    },
+    {
+      "cell_id": "c032",
+      "batch": 4,
+      "intent": "answer_and_get_feedback",
+      "persona": "career_switcher",
+      "failure_type": "tool_failure",
+      "language": "en-IN"
+    },
+    {
+      "cell_id": "c033",
+      "batch": 4,
+      "intent": "reschedule_session",
+      "persona": "noisy_line_caller",
+      "failure_type": "angry_or_confused",
+      "language": "hinglish"
+    },
+    {
+      "cell_id": "c034",
+      "batch": 4,
+      "intent": "schedule_session",
+      "persona": "busy_professional",
+      "failure_type": "asr_error",
+      "language": "hi-IN"
+    },
+    {
+      "cell_id": "c035",
+      "batch": 4,
+      "intent": "change_role_or_level",
+      "persona": "career_switcher",
+      "failure_type": "interruption",
+      "language": "en-IN"
+    },
+    {
+      "cell_id": "c036",
+      "batch": 4,
+      "intent": "cancel_session",
+      "persona": "nervous_fresher",
+      "failure_type": "long_silence",
+      "language": "en-IN"
+    },
+    {
+      "cell_id": "c037",
+      "batch": 4,
+      "intent": "reschedule_session",
+      "persona": "career_switcher",
+      "failure_type": "self_correction",
+      "language": "ta-IN"
+    },
+    {
+      "cell_id": "c038",
+      "batch": 4,
+      "intent": "answer_and_get_feedback",
+      "persona": "nervous_fresher",
+      "failure_type": "context_loss",
+      "language": "hinglish"
+    },
+    {
+      "cell_id": "c039",
+      "batch": 4,
+      "intent": "change_role_or_level",
+      "persona": "noisy_line_caller",
+      "failure_type": "out_of_scope",
+      "language": "en-IN"
+    },
+    {
+      "cell_id": "c040",
+      "batch": 4,
+      "intent": "schedule_session",
+      "persona": "busy_professional",
+      "failure_type": "code_mixing",
+      "language": "hinglish"
+    },
+    {
+      "cell_id": "c041",
+      "batch": 5,
+      "intent": "start_practice_interview",
+      "persona": "nervous_fresher",
+      "failure_type": "long_silence",
+      "language": "hi-IN"
+    },
+    {
+      "cell_id": "c042",
+      "batch": 5,
+      "intent": "cancel_session",
+      "persona": "career_switcher",
+      "failure_type": "topic_switch",
+      "language": "hinglish"
+    },
+    {
+      "cell_id": "c043",
+      "batch": 5,
+      "intent": "schedule_session",
+      "persona": "noisy_line_caller",
+      "failure_type": "self_correction",
+      "language": "en-IN"
+    },
+    {
+      "cell_id": "c044",
+      "batch": 5,
+      "intent": "answer_and_get_feedback",
+      "persona": "busy_professional",
+      "failure_type": "code_mixing",
+      "language": "ta-IN"
+    },
+    {
+      "cell_id": "c045",
+      "batch": 5,
+      "intent": "start_practice_interview",
+      "persona": "career_switcher",
+      "failure_type": "interruption",
+      "language": "hinglish"
+    },
+    {
+      "cell_id": "c046",
+      "batch": 5,
+      "intent": "reschedule_session",
+      "persona": "busy_professional",
+      "failure_type": "asr_error",
+      "language": "en-IN"
+    },
+    {
+      "cell_id": "c047",
+      "batch": 5,
+      "intent": "cancel_session",
+      "persona": "noisy_line_caller",
+      "failure_type": "tool_failure",
+      "language": "hi-IN"
+    },
+    {
+      "cell_id": "c048",
+      "batch": 5,
+      "intent": "change_role_or_level",
+      "persona": "nervous_fresher",
+      "failure_type": "out_of_scope",
+      "language": "ta-IN"
+    },
+    {
+      "cell_id": "c049",
+      "batch": 5,
+      "intent": "answer_and_get_feedback",
+      "persona": "noisy_line_caller",
+      "failure_type": "angry_or_confused",
+      "language": "en-IN"
+    },
+    {
+      "cell_id": "c050",
+      "batch": 5,
+      "intent": "cancel_session",
+      "persona": "busy_professional",
+      "failure_type": "context_loss",
+      "language": "hinglish"
+    }
+  ]
+}

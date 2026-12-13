@@ -1,0 +1,100 @@
+[
+  {
+    "name": "get_candidate_profile",
+    "description": "Look up a registered candidate by their 6-digit candidate ID.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "candidate_id": {"type": "string", "description": "6-digit candidate ID"}
+      },
+      "required": ["candidate_id"]
+    }
+  },
+  {
+    "name": "start_interview_session",
+    "description": "Start a practice interview session.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "candidate_id": {"type": "string"},
+        "role": {"type": "string", "enum": ["software_engineer", "data_analyst", "customer_support", "sales_executive"]},
+        "level": {"type": "string", "enum": ["fresher", "experienced"]},
+        "language": {"type": "string", "enum": ["en-IN", "hi-IN", "hinglish", "ta-IN"]}
+      },
+      "required": ["candidate_id", "role", "level", "language"]
+    }
+  },
+  {
+    "name": "get_next_question",
+    "description": "Get the next interview question for a session. Returns {done: true} after 6 questions.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "session_id": {"type": "string"}
+      },
+      "required": ["session_id"]
+    }
+  },
+  {
+    "name": "save_answer_feedback",
+    "description": "Save feedback for the candidate's answer to one question.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "session_id": {"type": "string"},
+        "question_id": {"type": "string"},
+        "score": {"type": "integer", "minimum": 1, "maximum": 5},
+        "strength": {"type": "string"},
+        "improvement": {"type": "string"}
+      },
+      "required": ["session_id", "question_id", "score", "strength", "improvement"]
+    }
+  },
+  {
+    "name": "check_slot_availability",
+    "description": "List free 30-minute slots (09:00-21:00 IST) on a date.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "date": {"type": "string", "description": "YYYY-MM-DD"}
+      },
+      "required": ["date"]
+    }
+  },
+  {
+    "name": "schedule_mock_interview",
+    "description": "Book a future session, or move an existing booking when booking_id is given.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "candidate_id": {"type": "string"},
+        "slot": {"type": "string", "description": "Local IST start time, YYYY-MM-DDTHH:MM"},
+        "booking_id": {"type": "string", "description": "Existing booking to move (reschedule)"}
+      },
+      "required": ["candidate_id", "slot"]
+    }
+  },
+  {
+    "name": "cancel_mock_interview",
+    "description": "Cancel a booked future session.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "booking_id": {"type": "string"}
+      },
+      "required": ["booking_id"]
+    }
+  },
+  {
+    "name": "end_session",
+    "description": "End the current call session.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "session_id": {"type": "string"},
+        "reason": {"type": "string", "enum": ["completed", "caller_ended", "silence", "error"]}
+      },
+      "required": ["reason"]
+    }
+  }
+]

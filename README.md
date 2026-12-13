@@ -1,0 +1,157 @@
+# voice-eval-dataset
+
+An open-source [Agent Skill](https://agentskills.io) that builds eval datasets
+for voice AI agents from the agent's **system prompt** and **tool list**. It
+works in Claude Code and Codex.
+
+Your coding agent writes the test cases itself. The skill gives it a workflow
+and five small scripts that **plan coverage, validate, dedupe, report and
+export to CSV**.
+The scripts are Python 3.10+ standard library only: no API keys, no LLM SDKs,
+no network calls.
+
+Each case targets one failure that voice agents commonly hit: speech
+recognition errors, interruptions, long silence, caller self-correction,
+topic switching, code-mixing, angry or confused callers, out-of-scope
+requests, wrong or failed tool calls, and context lost across turns. Cases
+can be in English (India), Hindi, Hinglish or Tamil.
+
+Output is `evals.jsonl`, one case per line, with both a `caller_goal` (for
+adaptive user simulators) and scripted `turns` (for deterministic replay), so
+it works with any voice test runner. See
+[`references/schema.md`](voice-eval-dataset/references/schema.md). A CSV copy
+(`evals.csv`, one case per row) can be exported for spreadsheets and review.
+
+## Install
+
+You need Python 3.10 or newer on your PATH.
+
+### Claude Code
+
+Copy the skill folder into your personal skills directory:
+
+```bash
+git clone https://github.com/<owner>/voice-eval-dataset.git
+mkdir -p ~/.claude/skills
+cp -r voice-eval-dataset/voice-eval-dataset ~/.claude/skills/
+```
+
+On Windows (PowerShell):
+
+```powershell
+New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
+Copy-Item -Recurse voice-eval-dataset\voice-eval-dataset "$HOME\.claude\skills\"
+```
+
+Or install it as a plugin from this repository's marketplace, inside Claude Code:
+
+```
+/plugin marketplace add <owner>/voice-eval-dataset
+/plugin install voice-eval-dataset@voice-evals
+```
+
+### Codex
+
+Codex reads user skills from `~/.agents/skills/`:
+
+```bash
+mkdir -p ~/.agents/skills
+cp -r voice-eval-dataset/voice-eval-dataset ~/.agents/skills/
+```
+
+On Windows (PowerShell):
+
+```powershell
+New-Item -ItemType Directory -Force "$HOME\.agents\skills" | Out-Null
+Copy-Item -Recurse voice-eval-dataset\voice-eval-dataset "$HOME\.agents\skills\"
+```
+
+Restart the agent after installing so it picks up the new skill. (Older Codex
+builds used `~/.codex/skills/`. If the skill does not show up, copy it there.)
+
+## 2-minute quick start
+
+1. Put your agent's system prompt and tool list in a folder, for example
+   `prompt.md` and `tools.json`. The tool list can be OpenAI-style function
+   definitions, Anthropic-style tools, or a plain list of names.
+2. Ask your agent:
+
+   > Use the voice-eval-dataset skill to build 50 evals for the agent in
+   > prompt.md with tools.json. Languages: English (India) and Hinglish.
+
+3. The agent asks up to 3 questions, shows a coverage plan, writes cases in
+   batches of 10, runs validate, dedupe and report, and fills any gaps.
+4. It shows you 10 sample cases to review. Approve or correct them. Cases
+   stay `"review_status": "unreviewed"` until you approve them.
+
+You get `evals.jsonl`, `plan.json`, `report.md`, and `evals.csv` (the same
+cases as a spreadsheet).
+
+To see a finished run first, look at
+[`examples/mock-interview/`](voice-eval-dataset/examples/mock-interview/): a
+mock-interview voice coach prompt, its tools, the plan, 50 cases and the
+report. You can re-run the checks yourself:
+
+```bash
+cd voice-eval-dataset/examples/mock-interview
+python ../../scripts/validate.py evals.jsonl --tools tools.json --plan plan.json
+python ../../scripts/dedupe.py evals.jsonl --dry-run
+python ../../scripts/report.py evals.jsonl --plan plan.json --tools tools.json
+python ../../scripts/export_csv.py evals.jsonl --out evals.csv
+```
+
+## The scripts
+
+| script | what it does |
+|---|---|
+| `plan.py` | Builds a balanced coverage grid (intent x persona x failure type x language) with optional weights. Deterministic per `--seed`. |
+| `validate.py` | Schema checks with `file:line [id] field: message` errors. Rejects vague pass criteria, tools or parameters not in your tool list, multi-failure cases, and cases marked reviewed without a reviewer. |
+| `dedupe.py` | Removes exact duplicates and near-duplicates (character 5-gram Jaccard, per language). Never drops an approved case in favour of an unreviewed one. |
+| `report.py` | Markdown coverage summary: failure type x language matrix, gaps against the plan, unused tools, flagged unknowns, and a stratified sample of 10 cases for human review. |
+| `export_csv.py` | Writes `evals.csv`, one case per row. Lists (turns, pass criteria, tool calls) become numbered lines inside a cell, with markers like `[ASR heard: "..."]` and `[interrupts agent]`. UTF-8 with BOM so Excel shows Hindi and Tamil; formula-like cells are escaped. The CSV is a read-only copy: edit `evals.jsonl` and re-export. |
+
+Run any script with `--help` for options.
+
+## Honest limits
+
+- **Text only.** Audio conditions (noise, accents, barge-in, silence) are
+  described in turn fields such as `asr_text`, `interrupts_agent` and
+  `pause_before_ms`. The skill does not produce or test audio. Your runner
+  has to turn those fields into audio behaviour, or replay them as text.
+- **Synthetic bias.** Cases written by an LLM sound like an LLM imagines
+  callers sound. Real callers are messier. Seed the skill with real failed
+  call transcripts whenever you can, and treat a purely synthetic set as a
+  starting point.
+- **Needs human review.** The scripts check structure, not whether a case
+  is realistic or whether its expected behaviour is right for your business.
+  A person who knows the agent has to review the cases before you rely on them.
+- **Only as good as the prompt.** The skill will not invent tools or business
+  rules. Where your prompt is silent, cases list the question under `unknowns`
+  instead of guessing.
+- **Not a runner.** It creates datasets; it does not call your agent or score
+  results.
+- No compliance or regulatory checks. That is out of scope.
+
+To run these evals automatically, see PULSE: https://testvoiceai.live
+
+## Development
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+Repository layout:
+
+```
+voice-eval-dataset/        the skill (copy this folder to install)
+  SKILL.md
+  scripts/                 plan.py, validate.py, dedupe.py, report.py, export_csv.py
+  references/              schema.md, failure-types.md
+  examples/mock-interview/ sample prompt, tools, plan, 50 cases (JSONL + CSV), report
+tests/                     unittest suite
+.claude-plugin/            plugin.json, marketplace.json
+```
+
+## License
+
+Apache 2.0. See [LICENSE](LICENSE).

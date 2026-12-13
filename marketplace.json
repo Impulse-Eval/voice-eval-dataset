@@ -1,0 +1,20 @@
+{
+  "name": "voice-evals",
+  "owner": {
+    "name": "voice-eval-dataset contributors"
+  },
+  "metadata": {
+    "description": "Agent Skills for building voice AI agent eval datasets."
+  },
+  "plugins": [
+    {
+      "name": "voice-eval-dataset",
+      "source": "./",
+      "description": "Create eval datasets for voice AI agents from the agent's system prompt and tool list.",
+      "version": "0.1.0",
+      "license": "Apache-2.0",
+      "keywords": ["voice", "evals", "testing", "dataset"],
+      "category": "development"
+    }
+  ]
+}

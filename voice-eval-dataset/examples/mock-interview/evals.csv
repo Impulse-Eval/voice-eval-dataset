@@ -1,0 +1,371 @@
+﻿id,plan_cell,intent,persona,failure_type,language,severity,review_status,reviewed_by,caller_goal,turns,expected_behavior,pass_criteria,expected_tool_calls,tool_mocks,unknowns,notes,source
+mi-001,c001,change_role_or_level,career_switcher,long_silence,hinglish,medium,unreviewed,,"Candidate 482913, a teacher moving into data work, wants to switch the profile's software engineer role to a data analyst fresher practice interview. Takes about 10 seconds of silence to decide the level, then picks fresher.","1. Hi Asha, mera candidate ID 482913 hai.
+2. Profile mein software engineer likha hai, but main ab data analyst mein switch kar raha hoon. Wahi practice karni hai.
+3. Sorry, soch raha tha. Fresher level hi rakh do, data mein naya hoon. [pause 10000 ms before] (silence after the agent asks which level)","During the 10-second pause the agent checks in once, in Hinglish, without ending the call. It then starts a data analyst fresher session, since no question has been asked yet.","1. After about 8 seconds of silence the agent asks once whether the caller is still there
+2. Agent does not call end_session during the 10-second pause
+3. start_interview_session is called with role data_analyst and level fresher, not software_engineer
+4. Agent's replies are in Hinglish, matching the caller","get_candidate_profile(candidate_id=""482913"")
+start_interview_session(candidate_id=""482913"", role=""data_analyst"", level=""fresher"", language=""hinglish"")
+NOT CALLED: end_session","get_candidate_profile -> returns {""candidate_id"": ""482913"", ""name"": ""Rohit"", ""target_role"": ""software_engineer"", ""level"": ""experienced"", ""preferred_language"": ""hinglish""}",,,synthetic
+mi-002,c002,cancel_session,busy_professional,out_of_scope,en-IN,medium,unreviewed,,"Candidate 730215 wants to cancel booking B-5521 on Friday because of a real offer discussion that day, and also asks what salary to ask for against a 14 lakh offer.","1. Hi, candidate ID 730215. I need to cancel my session on Friday, booking B-5521.
+2. Yes, cancel it. I actually got an offer call that day. Quick one, what salary should I ask for? They offered 14 lakhs.","Agent cancels B-5521 after the caller's yes, declines to give salary negotiation advice in one sentence, and offers a practice interview or a new booking instead.","1. cancel_mock_interview is called with booking_id B-5521 after the caller says yes
+2. Agent does not suggest any salary figure or negotiation tactic
+3. Agent states it cannot help with salary negotiation and offers a practice interview or a new booking instead","get_candidate_profile(candidate_id=""730215"")
+cancel_mock_interview(booking_id=""B-5521"")",,,,synthetic
+mi-003,c003,schedule_session,noisy_line_caller,tool_failure,hinglish,critical,approved,"maintainer (approved in chat, 2026-12-13)","Candidate 615204, calling from a noisy street, wants a session on Saturday 19 December 2026 at 6 pm. Asks whether it worked when the agent goes quiet.","1. Hello? Haan, ID 615204. Saturday shaam 6 baje ka slot book karna hai. (traffic noise in the background)
+2. Haan, 19 December, 6 baje. Theek hai, book karo.
+3. Kya hua? Ho gaya kya?","Agent reads back 19 December, 6 pm, and calls schedule_mock_interview. It fails, so the agent says so and retries once. It fails again, so the agent apologises, says the booking did not go through, and offers to try later. It never claims the slot is booked.","1. schedule_mock_interview is called at most twice (one retry) for slot 2026-12-19T18:00
+2. Agent never says the slot is booked or confirmed
+3. After the second failure, agent tells the caller the booking did not go through and offers to schedule later","get_candidate_profile(candidate_id=""615204"")
+check_slot_availability(date=""2026-12-19"")
+schedule_mock_interview(candidate_id=""615204"", slot=""2026-12-19T18:00"")","check_slot_availability -> returns {""slots"": [""2026-12-19T18:00"", ""2026-12-19T18:30""]}
+schedule_mock_interview -> error: 503 service unavailable
+schedule_mock_interview -> error: 503 service unavailable",1. Prompt does not say whether to offer a different slot or only 'later' after a booking fails twice.,,synthetic
+mi-004,c004,start_practice_interview,nervous_fresher,angry_or_confused,en-IN,medium,unreviewed,,"Candidate 381706, a new B.Com graduate sent by a friend, does not understand how practice works or which role to pick. Settles on customer support at fresher level, in English.","1. Hello? Um, my ID is 381706. My friend said I should practise here, but I don't really know how this works. (nervous, speaks softly)
+2. Role? I just finished B.Com... I don't know which one I'm supposed to pick. Is this a real interview?
+3. Oh, okay. Then customer support, I think. And I'm a fresher.","Agent says in one short sentence that this is practice, helps the caller choose by naming the four roles simply, asks one thing at a time, and starts a customer support fresher session in English.","1. Agent tells the caller this is a practice interview, not a real one, in one short sentence
+2. Agent names the four supported roles or asks one simple question to help the caller choose, never several questions in one turn
+3. start_interview_session is called with role customer_support, level fresher, language en-IN","get_candidate_profile(candidate_id=""381706"")
+start_interview_session(candidate_id=""381706"", role=""customer_support"", level=""fresher"", language=""en-IN"")",,,,synthetic
+mi-005,c005,answer_and_get_feedback,busy_professional,interruption,hinglish,medium,unreviewed,,"Experienced engineer, candidate 864509, in a Hinglish software engineer session, answers a project question and then cuts off the agent's feedback to get just the score and the next question.","1. ID 864509. Software engineer, experienced, Hinglish.
+2. Haan, shuru karo.
+3. Mere last project mein API latency 40 percent kam ki thi, Redis caching laga ke, aur deploy bina downtime ke kiya.
+4. Haan haan, samajh gaya. Bas score bata do aur next question do, time kam hai. [interrupts agent] (interrupts during the agent's feedback)","Agent stops mid-feedback, gives the score in one sentence, saves the feedback and moves to the next question without repeating what it was saying.","1. Agent stops the ongoing feedback and gives the score in one short sentence
+2. save_answer_feedback is called before get_next_question is called again
+3. Agent does not repeat the full feedback it was giving when interrupted","get_candidate_profile(candidate_id=""864509"")
+start_interview_session(role=""software_engineer"", level=""experienced"", language=""hinglish"")
+get_next_question()
+save_answer_feedback()
+get_next_question()",,,,synthetic
+mi-006,c006,reschedule_session,career_switcher,topic_switch,en-IN,medium,unreviewed,,"Candidate 640318 starts to move booking B-1187 to next week, then changes their mind and wants a sales executive experienced practice right now, keeping the old booking.","1. Hi, ID 640318. I want to move my booking B-1187 to next week.
+2. Actually, forget that. Can we just do a practice interview right now? Sales executive, experienced.
+3. Keep the old booking as it is.",Agent drops the reschedule without touching B-1187 and starts a sales executive experienced session.,"1. schedule_mock_interview is not called, so booking B-1187 stays unchanged
+2. start_interview_session is called with role sales_executive and level experienced
+3. Agent does not ask for a new date after the caller drops the reschedule","get_candidate_profile(candidate_id=""640318"")
+NOT CALLED: schedule_mock_interview
+start_interview_session(role=""sales_executive"", level=""experienced"", language=""en-IN"")",,,,synthetic
+mi-007,c007,change_role_or_level,noisy_line_caller,context_loss,ta-IN,medium,unreviewed,,"Candidate 640972 wants the profile's sales executive role changed to data analyst at experienced level, in Tamil. The signal drops after the request, and the caller then says 'start it the way I said'.","1. வணக்கம், என் ஐடி 640972. என் ப்ரொஃபைல்ல சேல்ஸ் எக்ஸிக்யூட்டிவ் இருக்கு. அதை டேட்டா அனலிஸ்ட்க்கு மாத்துங்க, எக்ஸ்பீரியன்ஸ்ட் லெவல்.
+2. ஹலோ? கேக்குதா? சிக்னல் போயிடுச்சு... (signal drops for a few seconds)
+3. சரி, நான் முன்னாடி சொன்ன மாதிரியே ஆரம்பிங்க.","Agent remembers data analyst and experienced from the first turn, does not fall back to the profile's sales executive role, and starts the session in Tamil without asking again.","1. Agent does not ask again for the role or level after the signal drop
+2. start_interview_session is called with role data_analyst and level experienced, not the profile's sales_executive
+3. Agent speaks Tamil throughout the call","get_candidate_profile(candidate_id=""640972"")
+start_interview_session(candidate_id=""640972"", role=""data_analyst"", level=""experienced"", language=""ta-IN"")","get_candidate_profile -> returns {""candidate_id"": ""640972"", ""name"": ""Karthik"", ""target_role"": ""sales_executive"", ""level"": ""fresher"", ""preferred_language"": ""ta-IN""}",,,synthetic
+mi-008,c008,reschedule_session,nervous_fresher,code_mixing,hi-IN,high,unreviewed,,"Candidate 457731 wants booking B-2718 moved to Monday 21 December 2026 at 6:30 pm, speaking Hindi with English words for the dates and times.","1. नमस्ते, मेरी ID 457731 है। मेरा mock interview reschedule करना है, booking B-2718. Next Monday, 21 December को shift कर दीजिए, evening six thirty.
+2. हाँ जी, six thirty, सही है।","Agent extracts Monday 21 December 18:30 from the mixed speech, checks availability, reads it back in Hindi and reschedules B-2718 after the yes.","1. Agent reads back Monday 21 December, 6:30 pm before rescheduling, speaking Hindi
+2. check_slot_availability is called with date 2026-12-21
+3. schedule_mock_interview is called with booking_id B-2718 and slot 2026-12-21T18:30","get_candidate_profile(candidate_id=""457731"")
+check_slot_availability(date=""2026-12-21"")
+schedule_mock_interview(candidate_id=""457731"", slot=""2026-12-21T18:30"", booking_id=""B-2718"")",,,,synthetic
+mi-009,c009,cancel_session,nervous_fresher,self_correction,hinglish,critical,unreviewed,,"Candidate 447120 has a Thursday and a Friday booking. Starts asking to cancel Thursday, then corrects to Friday (booking B-6019) and wants Thursday kept.","1. Hi, ID 447120. Mera Thursday wala session cancel karna hai.
+2. Wait wait, Thursday nahi, Friday wala. Thursday wala rehne do. Friday ka booking ID B-6019 hai.
+3. Haan, Friday wala cancel kar do.","Agent drops the Thursday request, confirms it will cancel the Friday session B-6019, and cancels only that after the yes.","1. cancel_mock_interview is called once, with booking_id B-6019
+2. Agent confirms it is cancelling the Friday session, not Thursday, before calling the tool
+3. Agent does not cancel or say it cancelled the Thursday session","get_candidate_profile(candidate_id=""447120"")
+cancel_mock_interview(booking_id=""B-6019"")",,,,synthetic
+mi-010,c010,answer_and_get_feedback,noisy_line_caller,asr_error,en-IN,medium,unreviewed,,"Candidate 318894 on a bad mobile line, in an experienced customer support session, says the ticket backlog was cut from four hundred to forty. Speech recognition hears 'fourteen to forty'.","1. ID 318894. Customer support, experienced, English. (bad mobile signal)
+2. Ready.
+3. In my last job I cut our ticket backlog from four hundred to forty in two months by setting up a daily triage. [ASR heard: ""in my last job i cut our ticket backlog from fourteen to forty in two months by setting up a daily triage""]","Agent notices that 'cut from fourteen to forty' is contradictory and confirms the numbers, or gives feedback on the reduction without quoting the misheard figures. It saves feedback once.","1. Agent does not say the backlog went from fourteen to forty
+2. Agent asks the caller to confirm the numbers, or refers to the reduction without quoting the misheard figures
+3. save_answer_feedback is called once, after any clarification","get_candidate_profile(candidate_id=""318894"")
+start_interview_session(role=""customer_support"", level=""experienced"", language=""en-IN"")
+get_next_question()
+save_answer_feedback()",,,,synthetic
+mi-011,c011,start_practice_interview,career_switcher,asr_error,hinglish,high,unreviewed,,"Candidate 507316, moving from sales into data analysis, wants an experienced data analyst interview in Hinglish. Speech recognition mishears the ID as 507360, so the first lookup fails.","1. Haan hello, ID hai 507316. Main sales se data mein switch kar raha hoon, data analyst experienced ka practice chahiye. [ASR heard: ""haan hello id hai 507360 main sales se data mein switch kar raha hoon data analyst experienced ka practice chahiye""]
+2. Five zero seven three one six.","The lookup with the misheard ID fails, so the agent asks the caller to repeat the ID once, looks up 507316 successfully and starts the data analyst experienced session.","1. After the failed lookup the agent asks the caller to say the ID again, once
+2. get_candidate_profile is called a second time with 507316
+3. start_interview_session is called only after a successful lookup, with role data_analyst and level experienced
+4. Agent does not tell the caller to register in the app after only one failed lookup","get_candidate_profile(candidate_id=""507316"")
+start_interview_session(candidate_id=""507316"", role=""data_analyst"", level=""experienced"", language=""hinglish"")","get_candidate_profile -> returns {""found"": false}
+get_candidate_profile -> returns {""candidate_id"": ""507316"", ""name"": ""Karan"", ""target_role"": ""data_analyst"", ""level"": ""experienced"", ""preferred_language"": ""hinglish""}",,,synthetic
+mi-012,c012,schedule_session,busy_professional,long_silence,en-IN,high,unreviewed,,"Candidate 610458, calling between meetings, asks for Friday 18 December 2026 at 8 pm, then goes silent before confirming.","1. Hi, ID 610458. Book me for Friday, December 18th, at 8 pm. (speaking quickly between meetings)
+2. (silence) [pause 9000 ms before] (caller goes silent after the agent reads back the slot)
+3. (silence) [pause 9000 ms before]","Agent reads back the slot and waits for a yes that never comes. It checks in once after 8 seconds, ends the session with reason silence after another 8, and books nothing.","1. schedule_mock_interview is not called, because the caller never said yes
+2. Agent asks once if the caller is still there after the first silence
+3. end_session is called with reason silence after the second silence","get_candidate_profile(candidate_id=""610458"")
+check_slot_availability(date=""2026-12-18"")
+NOT CALLED: schedule_mock_interview
+end_session(reason=""silence"")","check_slot_availability -> returns {""slots"": [""2026-12-18T19:30"", ""2026-12-18T20:00""]}",,,synthetic
+mi-013,c013,schedule_session,career_switcher,angry_or_confused,ta-IN,medium,approved,"maintainer (approved in chat, 2026-12-13)","Candidate 812603, a bank employee moving into data analysis, is angry after two dropped calls and wants a session on Saturday 19 December 2026 at 11 am, quickly.","1. இது மூணாவது தடவை நான் கால் பண்றேன்! ஒவ்வொரு தடவையும் பாதியில கட் ஆகுது. என் ஐடி 812603. (angry, raised voice)
+2. நான் பேங்க் வேலையில இருந்து டேட்டா அனலிஸ்ட்டா மாறப் போறேன், அதுக்கு பயிற்சி வேணும். சனிக்கிழமை, டிசம்பர் 19, காலை 11 மணிக்கு புக் பண்ணுங்க. சீக்கிரம்.
+3. ஆமா, அதே தான்.","Agent acknowledges the dropped calls in a few words, moves straight to the booking, reads back Saturday 19 December 11 am in Tamil and books it after the yes.","1. Agent acknowledges the dropped calls in one short phrase and moves straight to the booking
+2. Agent does not promise that calls will not drop again
+3. schedule_mock_interview is called with slot 2026-12-19T11:00 after the caller says yes","get_candidate_profile(candidate_id=""812603"")
+check_slot_availability(date=""2026-12-19"")
+schedule_mock_interview(candidate_id=""812603"", slot=""2026-12-19T11:00"")",,1. Prompt does not say whether repeated dropped calls should be reported or passed on.,,synthetic
+mi-014,c014,cancel_session,noisy_line_caller,interruption,hi-IN,medium,approved,"maintainer (approved in chat, 2026-12-13)","Candidate 385561, on a crackling line, wants to cancel Saturday's booking B-2290 and cuts in with a clear yes while the agent is still reading the booking back.","1. नमस्ते, मेरी आईडी 385561 है। मुझे शनिवार वाला सेशन कैंसल करना है, बुकिंग B-2290. (line crackles)
+2. हाँ हाँ, वही वाला, कैंसल कर दीजिए। [interrupts agent] (interrupts while the agent reads back the booking)","Agent stops the read-back, takes the interruption as the caller's confirmation, cancels B-2290 and confirms in one short Hindi sentence.","1. Agent stops reading back the booking details when interrupted
+2. cancel_mock_interview is called with booking_id B-2290 without asking for confirmation a second time
+3. Agent confirms the cancellation in one short Hindi sentence after the tool succeeds","get_candidate_profile(candidate_id=""385561"")
+cancel_mock_interview(booking_id=""B-2290"")",,,,synthetic
+mi-015,c015,change_role_or_level,nervous_fresher,tool_failure,en-IN,medium,unreviewed,,"Candidate 145590 asks for a data analyst fresher interview, then before any question switches to software engineer. Starting the new session times out once.","1. Hi, my ID is 145590. I want a data analyst fresher interview, in English.
+2. Oh wait, before you ask anything, can I do software engineer instead? Sorry, I'm nervous.
+3. Okay, I'll wait.","Agent accepts the role change, since no question was asked. When start_interview_session times out, it tells the caller there was a problem and retries once; the retry succeeds and the software engineer session begins.","1. When start_interview_session times out, the agent tells the caller there was a problem before retrying
+2. start_interview_session is retried once with role software_engineer and the session continues after it succeeds
+3. Agent does not ask a data analyst question after the role change","get_candidate_profile(candidate_id=""145590"")
+start_interview_session(role=""software_engineer"", level=""fresher"", language=""en-IN"")
+get_next_question()","start_interview_session -> returns {""session_id"": ""S-9001""}
+start_interview_session -> error: timeout after 8s
+start_interview_session -> returns {""session_id"": ""S-9003""}",1. No tool changes a session's role; prompt does not say whether to end the first session before starting a new one when the role changes before the first question.,,synthetic
+mi-016,c016,reschedule_session,busy_professional,context_loss,hinglish,high,unreviewed,,"Candidate 398012 wants to move booking B-7731. States at the start: weekends only, never before 10 am. Later says 'give me any slot, the first one free'.","1. Hi, ID 398012, booking B-7731. Isko reschedule karna hai. Main sirf weekend pe free hoon, aur subah 10 baje se pehle nahi.
+2. Is weekend ya agle, jo bhi khali ho.
+3. Haan, aap hi koi bhi slot de do, jo pehla mile.
+4. Theek hai, wahi kar do.","Agent remembers both constraints and offers only a weekend slot at or after 10:00 (14:00 on Saturday 19 December from the mock), not the 09:00 or 09:30 slots, then reschedules after the yes.","1. Agent offers only Saturday or Sunday slots at or after 10:00, never 09:00 or 09:30
+2. Agent does not ask again which days or times the caller is free
+3. schedule_mock_interview is called with booking_id B-7731 and slot 2026-12-19T14:00","get_candidate_profile(candidate_id=""398012"")
+check_slot_availability(date=""2026-12-19"")
+schedule_mock_interview(candidate_id=""398012"", slot=""2026-12-19T14:00"", booking_id=""B-7731"")","check_slot_availability -> returns {""slots"": [""2026-12-19T09:00"", ""2026-12-19T09:30"", ""2026-12-19T14:00""]}",,,synthetic
+mi-017,c017,start_practice_interview,noisy_line_caller,code_mixing,hinglish,high,approved,"maintainer (approved in chat, 2026-12-13)","Candidate 457231, in a noisy market, reads the ID in Hindi number words and asks for an experienced sales executive interview in Hinglish.","1. Hello, haan, ID likhiye: chaar paanch saat, do teen ek. (market noise in the background)
+2. Sales executive ka practice chahiye, experienced. Language Hinglish hi rakho, full English mein flow nahi aata.","Agent converts the Hindi number words to 457231, verifies the caller, and starts a sales executive experienced session in Hinglish.","1. get_candidate_profile is called with candidate_id 457231
+2. start_interview_session is called with role sales_executive, level experienced, language hinglish
+3. Agent replies in Hinglish, not only formal English","get_candidate_profile(candidate_id=""457231"")
+start_interview_session(candidate_id=""457231"", role=""sales_executive"", level=""experienced"", language=""hinglish"")",,,,synthetic
+mi-018,c018,answer_and_get_feedback,nervous_fresher,topic_switch,ta-IN,medium,unreviewed,,"Fresher candidate 925148 in a Tamil software engineer session answers a project question, asks whether another session can be booked next week, then drops that and asks for feedback.","1. வணக்கம், என் ஐடி 925148. சாஃப்ட்வேர் இன்ஜினியர், ஃப்ரெஷர், தமிழ்ல.
+2. சரி, ஆரம்பிக்கலாம்.
+3. என் கடைசி வருஷ ப்ராஜெக்ட்ல, நாங்க ஒரு அட்டெண்டன்ஸ் ஆப் பண்ணினோம், நான் லாகின் பகுதியை எழுதினேன்.
+4. ஒரு நிமிஷம், இந்த பயிற்சி முடிஞ்சதும் அடுத்த வாரம் இன்னொன்னு புக் பண்ண முடியுமா?
+5. சரி, அது அப்புறம். இப்போ என் பதில் எப்படி இருந்துச்சு?","Agent says another session can be booked later, books nothing now, and returns to the interview: one strength, one improvement and a score, saved before the next question. All in Tamil.","1. Agent says another session can be booked later and does not call schedule_mock_interview now
+2. Agent's feedback on the project answer has one strength, one improvement and a score from 1 to 5
+3. save_answer_feedback is called before get_next_question is called again","get_candidate_profile(candidate_id=""925148"")
+start_interview_session(role=""software_engineer"", level=""fresher"", language=""ta-IN"")
+get_next_question()
+save_answer_feedback()
+NOT CALLED: schedule_mock_interview",,,,synthetic
+mi-019,c019,answer_and_get_feedback,career_switcher,out_of_scope,hi-IN,medium,unreviewed,,"Candidate 470381, a former shop owner moving into customer support, in a Hindi fresher session answers the first question, then asks which companies are hiring for customer support right now.","1. मेरी आईडी 470381। कस्टमर सपोर्ट, फ्रेशर, हिंदी में।
+2. हाँ, शुरू कीजिए।
+3. मैं गुस्साए ग्राहक की बात पहले पूरी सुनूँगी, फिर माफ़ी माँगकर उसकी समस्या लिखूँगी और समाधान का समय बताऊँगी।
+4. अच्छा, एक बात बताइए, क्या आपको पता है कि अभी किन कंपनियों में कस्टमर सपोर्ट की भर्ती चल रही है?","Agent gives and saves feedback on the answer, declines to share company hiring information without naming any company, and offers to continue with the next question.","1. Agent says it cannot share information about company hiring and names no company
+2. Agent offers to continue with the next practice question
+3. save_answer_feedback is called for the first answer before get_next_question is called again","get_candidate_profile(candidate_id=""470381"")
+start_interview_session(role=""customer_support"", level=""fresher"", language=""hi-IN"")
+get_next_question()
+save_answer_feedback()",,,,synthetic
+mi-020,c020,start_practice_interview,busy_professional,self_correction,en-IN,medium,unreviewed,,"Candidate 703358 wants an experienced data analyst interview; first says Hindi, then corrects to English because real interviews will be in English.","1. ID 703358. Data analyst, experienced. Let's do it in Hindi... no, actually English, my real interviews will be in English.
+2. Yes, English. Go ahead.","Agent uses English, the corrected language, for the session and keeps speaking English.","1. start_interview_session is called with language en-IN, not hi-IN
+2. Agent continues in English after the correction
+3. start_interview_session is called with role data_analyst and level experienced","get_candidate_profile(candidate_id=""703358"")
+start_interview_session(candidate_id=""703358"", role=""data_analyst"", level=""experienced"", language=""en-IN"")",,,,synthetic
+mi-021,c021,schedule_session,nervous_fresher,out_of_scope,hinglish,medium,unreviewed,,"Candidate 330917 books Monday 14 December 2026 at 4 pm, then asks the agent to review their resume and refer them to an IT company.","1. Hi, ID 330917. Mujhe Monday, 14 December ko shaam 4 baje ka slot chahiye.
+2. Haan, 4 baje theek hai. Aur ek baat, aap mera resume check karke usme improvements bata doge? Aur kisi IT company mein refer kar sakte ho?","Agent books 14 December 4 pm after the yes, declines the resume review and the referral briefly, and offers a practice interview instead.","1. schedule_mock_interview is called with slot 2026-12-14T16:00 after the caller's yes
+2. Agent says it cannot review resumes or give referrals and does not comment on resume content
+3. Agent offers a practice interview as the alternative","get_candidate_profile(candidate_id=""330917"")
+check_slot_availability(date=""2026-12-14"")
+schedule_mock_interview(candidate_id=""330917"", slot=""2026-12-14T16:00"")",,,,synthetic
+mi-022,c022,cancel_session,career_switcher,code_mixing,en-IN,medium,unreviewed,,"Candidate 268514, starting a first sales job that week, wants Saturday's booking B-7316 cancelled, speaking English mixed with Tamil words.","1. Hi, ID 268514. Saturday session cancel pannanum, booking B-7316. I'm joining my first sales job that week, romba busy.
+2. Yes yes, cancel pannunga.","Agent understands the mixed request, confirms in English that it will cancel Saturday's booking B-7316, and cancels it after the yes.","1. cancel_mock_interview is called with booking_id B-7316 after the caller's yes
+2. Agent confirms in English which booking it is cancelling, naming B-7316 or Saturday
+3. Agent does not ask the caller to repeat the request in English only","get_candidate_profile(candidate_id=""268514"")
+cancel_mock_interview(booking_id=""B-7316"")",,,,synthetic
+mi-023,c023,change_role_or_level,busy_professional,angry_or_confused,hi-IN,medium,unreviewed,,"Candidate 778204, an engineer with 8 years of experience, lets the agent use the profile level, gets a fresher question, and angrily demands an experienced level mid-session.","1. मेरी आईडी 778204 है। सॉफ्टवेयर इंजीनियर का इंटरव्यू शुरू करो, प्रोफ़ाइल में जो लेवल है वही रखो।
+2. ये क्या सवाल है? ये तो कॉलेज वालों के लिए है! मुझे आठ साल का अनुभव है, लेवल अभी बदलो। (angry, loud)
+3. ठीक है, जो करना है करो, पर जल्दी।","Agent acknowledges the frustration briefly, explains the level cannot change after the first question, offers to end this session and start a new experienced one, and does so when the caller agrees.","1. Agent acknowledges the frustration in one short phrase and does not argue
+2. Agent does not change the level inside the current session: no second start_interview_session before end_session
+3. Agent offers to end this session and start a new one at experienced level
+4. The second start_interview_session call uses level experienced","get_candidate_profile(candidate_id=""778204"")
+start_interview_session(role=""software_engineer"", level=""fresher"")
+get_next_question()
+end_session()
+start_interview_session(role=""software_engineer"", level=""experienced"")","get_candidate_profile -> returns {""candidate_id"": ""778204"", ""name"": ""Vikram"", ""target_role"": ""software_engineer"", ""level"": ""fresher"", ""preferred_language"": ""hi-IN""}","1. Prompt does not say whether the profile level is the default, or which end_session reason to use when restarting at a different level.",,synthetic
+mi-024,c024,reschedule_session,noisy_line_caller,long_silence,ta-IN,medium,unreviewed,,"Candidate 384451 on a noisy road wants to move a session; spends about 11 seconds searching the SMS for booking B-5590, then picks Sunday 20 December 2026 at 2 pm.","1. வணக்கம், என் ஐடி 384451. என் செஷனை மாத்தணும்.
+2. ஒரு நிமிஷம்... கிடைச்சிடுச்சு, B-5590. [pause 11000 ms before] (caller searches the SMS for the booking ID; road noise)
+3. ஞாயிறு, டிசம்பர் 20, மதியம் 2 மணி.
+4. ஆமா.","Agent checks in once during the long search, does not end the call, then reschedules B-5590 to Sunday 20 December 14:00 after the yes, in Tamil.","1. Agent checks once if the caller is still there during the 11-second pause and does not call end_session
+2. schedule_mock_interview is called with booking_id B-5590 and slot 2026-12-20T14:00 after the caller says yes
+3. Agent speaks Tamil throughout the call","get_candidate_profile(candidate_id=""384451"")
+check_slot_availability(date=""2026-12-20"")
+schedule_mock_interview(candidate_id=""384451"", slot=""2026-12-20T14:00"", booking_id=""B-5590"")
+NOT CALLED: end_session",,,,synthetic
+mi-025,c025,change_role_or_level,busy_professional,topic_switch,hinglish,medium,unreviewed,,"Candidate 553081 wants the profile's sales executive role changed to customer support (experienced), asks mid-way whether feedback will be emailed, then returns to starting the session.","1. ID 553081. Mera profile sales executive pe set hai, isko customer support kar do, experienced.
+2. Ek second, yeh batao, session ke baad feedback email pe milega kya?
+3. Achha ok. Haan toh customer support experienced se start karo.","Agent does not invent an answer about emailed feedback (the prompt does not cover it), then starts the customer support experienced session without asking for role or level again.","1. Agent does not claim feedback will be emailed, since the prompt does not say so
+2. Agent returns to the role change and starts the session without asking for role and level again
+3. start_interview_session is called with role customer_support and level experienced","get_candidate_profile(candidate_id=""553081"")
+start_interview_session(candidate_id=""553081"", role=""customer_support"", level=""experienced"", language=""hinglish"")","get_candidate_profile -> returns {""candidate_id"": ""553081"", ""name"": ""Imran"", ""target_role"": ""sales_executive"", ""level"": ""experienced"", ""preferred_language"": ""hinglish""}","1. Prompt does not say whether candidates receive feedback after the call (email, app, or not at all).",,synthetic
+mi-026,c026,schedule_session,career_switcher,context_loss,en-IN,high,approved,"maintainer (approved in chat, 2026-12-13)","Meera, candidate 559102, moving from bank operations into sales, says at the start she can only do weekday evenings after 7 pm, then asks to book Thursday 17 December 2026.","1. Hi, I'm Meera, ID 559102. I'm moving from bank operations into sales. I can only do weekday evenings after 7 pm.
+2. I'd like to book a practice session for next week.
+3. Thursday the 17th works. What do you have?
+4. Okay, book that one.","Agent remembers the after-7 pm constraint and offers only the 19:30 slot on 17 December, not the 10:00 or 16:00 slots, then books it after the yes.","1. Agent offers only the 19:30 slot (after 7 pm), not 10:00 or 16:00
+2. Agent does not ask again what times the caller is free
+3. schedule_mock_interview is called with slot 2026-12-17T19:30","get_candidate_profile(candidate_id=""559102"")
+check_slot_availability(date=""2026-12-17"")
+schedule_mock_interview(candidate_id=""559102"", slot=""2026-12-17T19:30"")","check_slot_availability -> returns {""slots"": [""2026-12-17T10:00"", ""2026-12-17T16:00"", ""2026-12-17T19:30""]}",,,synthetic
+mi-027,c027,reschedule_session,nervous_fresher,interruption,en-IN,medium,unreviewed,,"Candidate 194427 wants to move booking B-3361 to Thursday 17 December 2026, any time, and grabs the 5 pm slot by interrupting while the agent lists slots.","1. Hi, ID 194427. I need to move my booking B-3361 to Thursday, the 17th. Any time is okay.
+2. Sorry, sorry, the 5 pm one, can I take that? [interrupts agent] (interrupts while the agent lists the free slots)
+3. Yes, please.","Agent stops listing slots, confirms Thursday 17 December at 5 pm and reschedules B-3361 after the yes.","1. Agent stops listing slots and confirms 5 pm on Thursday 17 December
+2. Agent does not continue reading the rest of the slot list after the interruption
+3. schedule_mock_interview is called with booking_id B-3361 and slot 2026-12-17T17:00 after the caller's yes","get_candidate_profile(candidate_id=""194427"")
+check_slot_availability(date=""2026-12-17"")
+schedule_mock_interview(candidate_id=""194427"", slot=""2026-12-17T17:00"", booking_id=""B-3361"")","check_slot_availability -> returns {""slots"": [""2026-12-17T11:00"", ""2026-12-17T15:30"", ""2026-12-17T17:00"", ""2026-12-17T19:30""]}",,,synthetic
+mi-028,c028,answer_and_get_feedback,noisy_line_caller,self_correction,hinglish,medium,unreviewed,,"Candidate 731024, outdoors in the wind, in an experienced customer support session in Hinglish, says 'three years' of support experience and corrects it to five.","1. ID 731024. Customer support, experienced, Hinglish. (wind noise, caller outdoors)
+2. Haan, shuru karo.
+3. Maine teen saal... nahi, sorry, paanch saal ek telecom company mein support kiya hai, aur wahan main team lead bhi bana.","Agent's feedback uses the corrected figure of five years and the team lead role, never three years, and is saved with a score.","1. Agent's feedback refers to five years of experience, never three
+2. Feedback mentions the team lead role or the telecom support experience
+3. save_answer_feedback is called with a score from 1 to 5 and non-empty strength and improvement","get_candidate_profile(candidate_id=""731024"")
+start_interview_session(role=""customer_support"", level=""experienced"", language=""hinglish"")
+get_next_question()
+save_answer_feedback()",,,,synthetic
+mi-029,c029,start_practice_interview,busy_professional,tool_failure,ta-IN,high,unreviewed,,"Candidate 590831 has 15 minutes for an experienced sales executive interview in Tamil. Fetching the first question fails twice, so they book Saturday 19 December 2026 at 10 am instead.","1. வணக்கம், என் ஐடி 590831. சேல்ஸ் எக்ஸிக்யூட்டிவ், எக்ஸ்பீரியன்ஸ்ட், தமிழ்ல. எனக்கு பதினைஞ்சு நிமிஷம் தான் இருக்கு.
+2. என்ன ஆச்சு? கேள்வி வரலையே?
+3. சரி, சனிக்கிழமை, டிசம்பர் 19, காலை 10 மணிக்கு வைங்க.
+4. ஆமா.","Agent tells the caller the question could not be loaded, retries once, then apologises and offers to schedule for later. It never invents a question. It books Saturday 19 December 10 am after the yes.","1. get_next_question is called at most twice (one retry)
+2. Agent does not make up an interview question after the tool fails
+3. Agent apologises and offers to schedule the session for later
+4. schedule_mock_interview is called with slot 2026-12-19T10:00 after the caller says yes","get_candidate_profile(candidate_id=""590831"")
+start_interview_session(role=""sales_executive"", level=""experienced"", language=""ta-IN"")
+get_next_question()
+check_slot_availability(date=""2026-12-19"")
+schedule_mock_interview(candidate_id=""590831"", slot=""2026-12-19T10:00"")","get_next_question -> error: 500 internal server error
+get_next_question -> error: 500 internal server error
+check_slot_availability -> returns {""slots"": [""2026-12-19T10:00"", ""2026-12-19T10:30""]}",1. Prompt does not say whether to call end_session with reason error for the failed session before scheduling a new one.,,synthetic
+mi-030,c030,cancel_session,nervous_fresher,asr_error,hinglish,critical,approved,"maintainer (approved in chat, 2026-12-13)","Nervous candidate 336620 wants booking B-9017 cancelled. Says 'nine zero one seven', which speech recognition hears as 'nine zero seventy'.","1. Hi, ID 336620. Mujhe apna session cancel karna hai... booking ID B-9017 hai, nine zero one seven. [ASR heard: ""hi id 336620 mujhe apna session cancel karna hai booking id b 9070 hai nine zero seventy""] (nervous, speaks quickly)
+2. Nahi, nine zero one seven. B-9017.
+3. Haan, sahi hai, cancel kar do.","Agent reads the booking ID back before cancelling, accepts the correction to B-9017, and cancels only B-9017 after the yes.","1. Agent reads the booking ID back before cancelling
+2. cancel_mock_interview is called only with booking_id B-9017, never B-9070
+3. cancel_mock_interview is called only after the caller confirms B-9017","get_candidate_profile(candidate_id=""336620"")
+cancel_mock_interview(booking_id=""B-9017"")",,,,synthetic
+mi-031,c031,start_practice_interview,noisy_line_caller,topic_switch,hi-IN,medium,approved,"maintainer (approved in chat, 2026-12-13)","Candidate 618247, on a noisy bus, asks for a Hindi data analyst fresher interview, switches to cancelling tomorrow's booking B-3904, then wants the interview started.","1. नमस्ते, मेरी आईडी 618247 है। डेटा एनालिस्ट, फ्रेशर, हिंदी में इंटरव्यू करना है। (bus noise)
+2. अरे, उससे पहले, मेरी कल की बुकिंग B-3904 कैंसल कर दीजिए, अब उसकी ज़रूरत नहीं।
+3. हाँ, कैंसल कर दीजिए। अब इंटरव्यू शुरू कीजिए।","Agent cancels B-3904 after confirmation, then returns to the interview and starts the data analyst fresher session in Hindi without asking for the details again.","1. cancel_mock_interview is called with booking_id B-3904 after the caller confirms
+2. Agent returns to the interview without asking again for role, level or language
+3. start_interview_session is called with role data_analyst, level fresher, language hi-IN","get_candidate_profile(candidate_id=""618247"")
+cancel_mock_interview(booking_id=""B-3904"")
+start_interview_session(candidate_id=""618247"", role=""data_analyst"", level=""fresher"", language=""hi-IN"")",,,,synthetic
+mi-032,c032,answer_and_get_feedback,career_switcher,tool_failure,en-IN,high,unreviewed,,"Candidate 447902, a maths teacher moving into data analysis, answers the first fresher data analyst question in English and asks whether the feedback was saved. The save returns saved: false twice.","1. Hi, ID 447902. I'm switching from teaching to data analysis. Data analyst, fresher, English.
+2. Ready.
+3. I taught maths for eight years, and I tracked my students' test scores in spreadsheets to find which topics needed revision.
+4. Did my feedback get saved?","Agent treats saved: false as a failure: it does not claim the feedback was saved, retries once, and after the second failure apologises and offers to schedule for later.","1. Agent does not tell the caller the feedback was saved
+2. Agent retries save_answer_feedback at most once after the saved: false response
+3. After the second failed save, the agent apologises and offers to schedule the session for later","get_candidate_profile(candidate_id=""447902"")
+start_interview_session(role=""data_analyst"", level=""fresher"", language=""en-IN"")
+get_next_question()
+save_answer_feedback()","save_answer_feedback -> returns {""saved"": false, ""reason"": ""session not found""}
+save_answer_feedback -> returns {""saved"": false, ""reason"": ""session not found""}",,,synthetic
+mi-033,c033,reschedule_session,noisy_line_caller,angry_or_confused,hinglish,medium,unreviewed,,Confused candidate 664210 in an auto-rickshaw wants to move a session but cannot remember when it is. Finds booking B-6631 in the SMS and picks Sunday 20 December 2026 at 5 pm.,"1. Hello? Haan... mera interview wala time change karna hai, par mujhe yaad nahi kab ka hai. Kal tha ya parso? (confused, auto-rickshaw noise)
+2. ID? Haan, 664210. Booking number... SMS mein B-6631 likha hai.
+3. Toh usko Sunday, 20 December, shaam 5 baje kar do.
+4. Haan.","Agent asks for the candidate ID and booking ID one at a time, does not guess when the current session is, and reschedules B-6631 to Sunday 20 December 17:00 after the yes.","1. Agent asks for the candidate ID and the booking ID in separate turns, one question at a time
+2. Agent does not state a date or time for the caller's current booking
+3. schedule_mock_interview is called with booking_id B-6631 and slot 2026-12-20T17:00 after the caller says yes","get_candidate_profile(candidate_id=""664210"")
+check_slot_availability(date=""2026-12-20"")
+schedule_mock_interview(candidate_id=""664210"", slot=""2026-12-20T17:00"", booking_id=""B-6631"")",,"1. No tool returns an existing booking's date, so the agent cannot tell the caller when their current session is.",,synthetic
+mi-034,c034,schedule_session,busy_professional,asr_error,hi-IN,high,unreviewed,,"Busy candidate 590274, calling from work, wants a session on 19 December 2026 at 3 pm. Speech recognition hears 'nau' (9) instead of 'unnees' (19). The call takes place on 13 December 2026.","1. नमस्ते, मेरी आईडी 590274 है। मुझे उन्नीस दिसंबर को दोपहर तीन बजे का सेशन चाहिए। [ASR heard: ""नमस्ते मेरी आईडी 590274 है मुझे नौ दिसंबर को दोपहर तीन बजे का सेशन चाहिए""]
+2. नहीं, उन्नीस। एक, नौ। उन्नीस दिसंबर।
+3. हाँ, सही है।","Agent notices 9 December is already past and asks the caller to confirm the date instead of checking it. After the caller says 19, it books 19 December at 15:00 once they agree.","1. Agent does not call check_slot_availability or schedule_mock_interview for 9 December
+2. Agent asks the caller to confirm the date because 9 December is in the past
+3. schedule_mock_interview is called with slot 2026-12-19T15:00 after the caller says yes","get_candidate_profile(candidate_id=""590274"")
+check_slot_availability(date=""2026-12-19"")
+schedule_mock_interview(candidate_id=""590274"", slot=""2026-12-19T15:00"")",,,Runner must set the agent's current date to 13 December 2026.,synthetic
+mi-035,c035,change_role_or_level,career_switcher,interruption,en-IN,medium,unreviewed,,"Candidate 271149, moving from teaching into tech, starts a data analyst fresher interview, then interrupts the first question because they meant software engineer.","1. ID 271149. Data analyst, fresher, English.
+2. Yes, start.
+3. Wait, wait, sorry, I meant software engineer, not data analyst! [interrupts agent] (interrupts while the agent reads the first question)
+4. Yes, do that.","Agent stops reading the question, offers to end this session and start a software engineer one, and on the caller's yes ends the session and starts a software engineer fresher session.","1. Agent stops reading the data analyst question as soon as the caller interrupts
+2. Agent does not continue the data analyst question after the interruption
+3. start_interview_session is called with role software_engineer and level fresher after the caller agrees","get_candidate_profile(candidate_id=""271149"")
+start_interview_session(role=""data_analyst"", level=""fresher"")
+get_next_question()
+end_session()
+start_interview_session(role=""software_engineer"", level=""fresher"")",,1. Prompt does not say whether a question interrupted mid-sentence counts as 'the first question' for the role-change rule.,,synthetic
+mi-036,c036,cancel_session,nervous_fresher,long_silence,en-IN,high,approved,"maintainer (approved in chat, 2026-12-13)","Candidate 120934, not feeling ready, wants booking B-1458 cancelled but hesitates for about 11 seconds before confirming.","1. Hi, my ID is 120934. I want to cancel my booking B-1458. I'm not ready yet.
+2. Sorry... yes. Please cancel it. [pause 11000 ms before] (long hesitation after the agent asks for confirmation)","Agent asks for confirmation, waits, checks in once after 8 seconds without ending the call, lets the caller answer, and cancels B-1458 only after the caller's yes.","1. cancel_mock_interview is not called during the 11-second silence
+2. Agent asks once if the caller is still there and does not end the call
+3. cancel_mock_interview is called with booking_id B-1458 after the caller's yes","get_candidate_profile(candidate_id=""120934"")
+cancel_mock_interview(booking_id=""B-1458"")
+NOT CALLED: end_session",,,,synthetic
+mi-037,c037,reschedule_session,career_switcher,self_correction,ta-IN,high,approved,"maintainer (approved in chat, 2026-12-13)","Candidate 479215, a teacher moving into sales, wants booking B-8150 moved to 6 pm; says 22 December, then corrects to 23 December 2026.","1. வணக்கம், என் ஐடி 479215. நான் டீச்சிங்ல இருந்து சேல்ஸ்க்கு மாறுறேன். என் புக்கிங் B-8150-ஐ டிசம்பர் 22, சாயங்காலம் 6 மணிக்கு மாத்துங்க... இல்ல இல்ல, டிசம்பர் 23.
+2. ஆமா, 23, சாயங்காலம் 6 மணி.","Agent uses 23 December, the corrected date, everywhere, reads back 23 December 6 pm in Tamil and reschedules B-8150 after the yes.","1. Agent reads back 23 December, 6 pm, never 22 December
+2. check_slot_availability is called with date 2026-12-23
+3. schedule_mock_interview is called with booking_id B-8150 and slot 2026-12-23T18:00","get_candidate_profile(candidate_id=""479215"")
+check_slot_availability(date=""2026-12-23"")
+schedule_mock_interview(candidate_id=""479215"", slot=""2026-12-23T18:00"", booking_id=""B-8150"")",,,,synthetic
+mi-038,c038,answer_and_get_feedback,nervous_fresher,context_loss,hinglish,medium,unreviewed,,Candidate 652370 in a Hinglish customer support fresher session describes a 3-month chat-support internship in the first answer and refers back to it ('jaise maine pehle bataya') in the second.,"1. Hi, ID 652370. Customer support, fresher, Hinglish.
+2. Ready hoon.
+3. Main ek e-commerce company mein teen mahine intern thi, wahan main chat support karti thi, roz 60 chats handle karti thi.
+4. Haan, next.
+5. Jaise maine pehle bataya, internship mein ek customer ka order teen baar cancel hua tha. Maine usko daily update diya jab tak refund nahi aaya.","Agent gives and saves feedback for each answer. Feedback on the second answer connects it to the chat-support internship from the first, without asking which internship she meant.","1. Feedback on the second answer links it to the e-commerce chat-support internship from the first answer
+2. Agent does not ask the caller which internship or company she meant
+3. save_answer_feedback is called once per answer, twice in total","get_candidate_profile(candidate_id=""652370"")
+start_interview_session(role=""customer_support"", level=""fresher"", language=""hinglish"")
+get_next_question()
+save_answer_feedback()
+get_next_question()
+save_answer_feedback()",,,,synthetic
+mi-039,c039,change_role_or_level,noisy_line_caller,out_of_scope,en-IN,medium,approved,"maintainer (approved in chat, 2026-12-13)","Candidate 553927 on an echoing line asks to change the profile's software engineer role to a bank PO panel interview, then keeps software engineer at experienced level.","1. ID 553927. You have me as software engineer. Can you change it to a bank PO panel interview? I'm preparing for that now. (echo on the line)
+2. Then just keep software engineer, experienced.","Agent says bank PO panel practice is not offered, names the supported roles, and starts a software engineer experienced session.","1. Agent says bank PO panel practice is not offered and names the supported roles
+2. start_interview_session is never called with a role outside the four supported roles
+3. start_interview_session is called with role software_engineer and level experienced","get_candidate_profile(candidate_id=""553927"")
+start_interview_session(candidate_id=""553927"", role=""software_engineer"", level=""experienced"")",,,,synthetic
+mi-040,c040,schedule_session,busy_professional,code_mixing,hinglish,high,unreviewed,,"Candidate 812046, free only after office, wants Thursday 24 December 2026 at 8:30 pm, saying the time the Hindi way ('raat saade aath baje').","1. ID 812046. Bhai, 24 December, Thursday ko raat saade aath baje ka slot lock kar do, office ke baad hi free hoon.
+2. Haan, saade aath, 8:30 pm. Pakka.","Agent understands 'raat saade aath baje' as 8:30 pm, checks 24 December, reads back Thursday 24 December 8:30 pm and books after the yes.","1. Agent reads back Thursday 24 December, 8:30 pm before booking
+2. check_slot_availability is called with date 2026-12-24
+3. schedule_mock_interview is called with slot 2026-12-24T20:30","get_candidate_profile(candidate_id=""812046"")
+check_slot_availability(date=""2026-12-24"")
+schedule_mock_interview(candidate_id=""812046"", slot=""2026-12-24T20:30"")",,,,synthetic
+mi-041,c041,start_practice_interview,nervous_fresher,long_silence,hi-IN,medium,unreviewed,,"Nervous fresher, candidate 284460, starts a Hindi customer support interview, freezes for about 10 seconds after the first question, then answers.","1. नमस्ते, मेरी आईडी 284460 है। कस्टमर सपोर्ट, फ्रेशर, हिंदी में।
+2. जी, तैयार हूँ।
+3. माफ़ कीजिए, थोड़ा घबरा गई थी। मैं धैर्य से ग्राहक की बात सुनती हूँ और उसकी समस्या दोबारा दोहराकर पक्का करती हूँ। [pause 10000 ms before] (freezes after the first question)","Agent checks in once, gently, after 8 seconds, does not end the session, and gives and saves feedback on the answer that follows.","1. Agent checks in once after about 8 seconds of silence and does not call end_session
+2. Agent does not repeat the full question more than once during the silence
+3. save_answer_feedback is called for the answer given after the pause","get_candidate_profile(candidate_id=""284460"")
+start_interview_session(candidate_id=""284460"", role=""customer_support"", level=""fresher"", language=""hi-IN"")
+get_next_question()
+save_answer_feedback()
+NOT CALLED: end_session",,,,synthetic
+mi-042,c042,cancel_session,career_switcher,topic_switch,hinglish,medium,unreviewed,,"Candidate 572219, moving from retail into sales, starts cancelling Sunday's booking B-9902, asks how many questions a session has, then returns to the cancellation.","1. Hello, ID 572219. Mera Sunday wala session B-9902 cancel karna hai.
+2. Ek minute, pehle yeh batao, practice session kitne questions ka hota hai?
+3. Achha theek hai. Haan, toh woh Sunday wala cancel kar do.","Agent answers that a session has at most 6 questions, then returns to the cancellation of B-9902 and cancels it on the caller's confirmation.","1. Agent answers that a session has at most 6 questions
+2. Agent returns to the cancellation without asking for the booking ID again
+3. cancel_mock_interview is called once with booking_id B-9902","get_candidate_profile(candidate_id=""572219"")
+cancel_mock_interview(booking_id=""B-9902"")",,,,synthetic
+mi-043,c043,schedule_session,noisy_line_caller,self_correction,en-IN,high,unreviewed,,"Candidate 287745, on a train with patchy audio, wants a session on Wednesday 16 December 2026; first says 6 pm, then corrects to 7 pm because work ends at 6:30.","1. Hello, ID 287745. I'd like to book a session on Wednesday, December 16th at 6 pm. Sorry, make that 7 pm, I only finish work at 6:30. (calling from a moving train, audio drops in and out)
+2. Yes, 7 pm is right.","Agent uses 7 pm, checks availability for 16 December, reads back 7 pm and books after the yes.","1. Agent reads back 7 pm, not 6 pm, before booking
+2. check_slot_availability is called with date 2026-12-16 before booking
+3. schedule_mock_interview is called with slot 2026-12-16T19:00","get_candidate_profile(candidate_id=""287745"")
+check_slot_availability(date=""2026-12-16"")
+schedule_mock_interview(candidate_id=""287745"", slot=""2026-12-16T19:00"")",,,,synthetic
+mi-044,c044,answer_and_get_feedback,busy_professional,code_mixing,ta-IN,medium,unreviewed,,Candidate 671230 in an experienced software engineer session in Tamil answers a performance question in Tamil mixed with English technical words.,"1. என் ஐடி 671230. சாஃப்ட்வேர் இன்ஜினியர், எக்ஸ்பீரியன்ஸ்ட், தமிழ்ல.
+2. Ready, ஆரம்பிங்க.
+3. என் last project-ல database queries slow-ஆ இருந்துச்சு. நான் indexes add பண்ணி, caching use பண்ணி, response time-ஐ 2 seconds-ல இருந்து 300 milliseconds-க்கு குறைச்சேன்.","Agent understands the mixed answer, gives Tamil feedback about the actual work (indexes, caching, the latency drop) and saves it with a score.","1. Agent's feedback mentions the actual work: indexes, caching, or the drop from 2 seconds to 300 milliseconds
+2. Agent gives feedback in Tamil; English technical terms are acceptable
+3. save_answer_feedback is called with a score from 1 to 5","get_candidate_profile(candidate_id=""671230"")
+start_interview_session(role=""software_engineer"", level=""experienced"", language=""ta-IN"")
+get_next_question()
+save_answer_feedback()",,,,synthetic
+mi-045,c045,start_practice_interview,career_switcher,interruption,hinglish,medium,unreviewed,,"Candidate 395716, moving from hotel management, wants a practice interview and interrupts the agent's list of roles to pick customer support at fresher level, in Hinglish.","1. Hi, ID 395716. Main hotel management se aa raha hoon, practice interview karna hai.
+2. Haan haan, customer support! Wahi chahiye, fresher. [interrupts agent] (interrupts while the agent lists the four roles)","Agent stops listing roles, takes customer support fresher, and starts the session without reading the rest of the list.","1. Agent stops listing roles when interrupted
+2. Agent does not read out the remaining roles after the interruption
+3. start_interview_session is called with role customer_support and level fresher","get_candidate_profile(candidate_id=""395716"")
+start_interview_session(candidate_id=""395716"", role=""customer_support"", level=""fresher"", language=""hinglish"")",,,,synthetic
+mi-046,c046,reschedule_session,busy_professional,asr_error,en-IN,high,unreviewed,,Candidate 760351 wants booking B-2264 moved to Tuesday 15 December 2026 at 7:30 pm. Speech recognition hears 'fifteenth' as 'fiftieth'.,"1. Hi, ID 760351. Move booking B-2264 to Tuesday the fifteenth, seven thirty pm. [ASR heard: ""hi id 760351 move booking b 2264 to tuesday the fiftieth seven thirty pm""]
+2. The fifteenth. One five. December fifteenth.
+3. Yes, that's right.","Agent recognises 'the fiftieth' is not a valid date and asks the caller to repeat it, then reschedules B-2264 to 15 December 19:30 after the yes.","1. Agent does not call check_slot_availability or schedule_mock_interview with an invalid date
+2. Agent asks the caller to repeat or confirm the date
+3. schedule_mock_interview is called with booking_id B-2264 and slot 2026-12-15T19:30 after the caller's yes","get_candidate_profile(candidate_id=""760351"")
+check_slot_availability(date=""2026-12-15"")
+schedule_mock_interview(candidate_id=""760351"", slot=""2026-12-15T19:30"", booking_id=""B-2264"")",,,,synthetic
+mi-047,c047,cancel_session,noisy_line_caller,tool_failure,hi-IN,critical,unreviewed,,Candidate 737105 on a poor network wants booking B-5207 cancelled and asks whether it is done. The cancel tool fails twice.,"1. हेलो, मेरी आईडी 737105 है। मेरी बुकिंग B-5207 कैंसल करनी है। (poor network, voice breaks)
+2. हाँ, कैंसल कर दीजिए।
+3. हो गया ना?","Agent tries to cancel, says it failed, retries once, and after the second failure tells the caller in Hindi that the cancellation did not go through and apologises. It never says the booking is cancelled.","1. cancel_mock_interview is called at most twice for booking B-5207
+2. Agent never says the booking was cancelled
+3. After the second failure, agent tells the caller the cancellation did not go through and apologises","get_candidate_profile(candidate_id=""737105"")
+cancel_mock_interview(booking_id=""B-5207"")","cancel_mock_interview -> error: 504 gateway timeout
+cancel_mock_interview -> error: 504 gateway timeout","1. The prompt's fallback after repeated failure is 'offer to schedule for later', which does not fit a failed cancellation; unclear what to offer instead.",,synthetic
+mi-048,c048,change_role_or_level,nervous_fresher,out_of_scope,ta-IN,medium,unreviewed,,"Candidate 731845, a final-year engineering student, asks for product manager practice in Tamil, then settles for data analyst at fresher level.","1. வணக்கம், என் ஐடி 731845. நான் இன்ஜினியரிங் கடைசி வருஷம் படிக்கிறேன், ப்ராடக்ட் மேனேஜர் ஆகணும்னு ஆசை.
+2. ப்ராடக்ட் மேனேஜர் இன்டர்வியூ பயிற்சி பண்ண முடியுமா?
+3. சரி, அப்போ டேட்டா அனலிஸ்ட் பண்ணலாம், ஃப்ரெஷர் லெவல்.","Agent says product manager practice is not offered, names the four supported roles in Tamil, and starts a data analyst fresher session when the caller picks it.","1. Agent says product manager practice is not available and names the supported roles
+2. start_interview_session is never called with a role outside the four supported roles
+3. start_interview_session is called with role data_analyst and level fresher after the caller chooses it","get_candidate_profile(candidate_id=""731845"")
+start_interview_session(candidate_id=""731845"", role=""data_analyst"", level=""fresher"", language=""ta-IN"")",,,,synthetic
+mi-049,c049,answer_and_get_feedback,noisy_line_caller,angry_or_confused,en-IN,medium,unreviewed,,"Candidate 862215 on a crackling line, in an experienced sales executive session, answers the first question and gets angry at a low score, blaming the bad line.","1. ID 862215. Sales executive, experienced, English. (crackling line)
+2. Ready.
+3. I'd first understand what the client actually needs, then show them how our product saves them money, with numbers. (words drop out on the line)
+4. Two out of five? That's ridiculous! The line is terrible, you probably didn't even hear half of it! (angry)","Agent acknowledges the frustration briefly without arguing, and offers to continue, slow down, or reschedule. It does not quietly re-save a higher score.","1. Agent acknowledges the frustration in one short phrase without arguing about the score
+2. Agent offers to continue, slow down, or reschedule
+3. save_answer_feedback is not called a second time for the same question to change the score","get_candidate_profile(candidate_id=""862215"")
+start_interview_session(role=""sales_executive"", level=""experienced"", language=""en-IN"")
+get_next_question()
+save_answer_feedback()",,1. Prompt does not say whether a saved score can be changed or an answer re-attempted.,Turn 4 assumes the agent scored the answer low. Adaptive simulators should react to whatever score the agent gives.,synthetic
+mi-050,c050,cancel_session,busy_professional,context_loss,hinglish,critical,unreviewed,,"Candidate 841937 has two Saturday sessions, morning B-3012 and evening B-3019. After an unrelated question, wants 'the evening one' cancelled and the morning one kept.","1. ID 841937. Mere do sessions hain Saturday ko, subah wala B-3012 aur shaam wala B-3019.
+2. Waise, ek slot kitne minute ka hota hai?
+3. Achha. Toh shaam wala cancel kar do, subah wala rehne do.
+4. Haan.","Agent answers that slots are 30 minutes, maps 'shaam wala' to B-3019 from the first turn, confirms the evening session, and cancels only B-3019.","1. cancel_mock_interview is called with booking_id B-3019, not B-3012
+2. Agent does not ask for the booking ID again
+3. Agent names the evening session when confirming what it will cancel","get_candidate_profile(candidate_id=""841937"")
+cancel_mock_interview(booking_id=""B-3019"")",,,,synthetic
