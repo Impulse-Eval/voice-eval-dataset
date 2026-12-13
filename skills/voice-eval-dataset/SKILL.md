@@ -1,6 +1,6 @@
 ---
 name: voice-eval-dataset
-description: Create eval datasets (evals.jsonl) for voice AI agents from the agent's system prompt and tool list. Use when the user wants test cases, eval scenarios or a regression set for a voice bot or phone agent, covering ASR errors, interruptions, silence, code-mixing, angry callers, tool failures and more in English (India), Hindi, Hinglish or Tamil. You write the cases; bundled scripts plan, validate, dedupe, report and export CSV.
+description: Create eval datasets (evals.jsonl) for voice AI agents from the agent's system prompt and tool list. Use when the user wants test cases, eval scenarios, an eval dataset or a regression set for a voice bot, phone agent or IVR, covering ASR errors, interruptions, silence, code-mixing, angry callers, tool failures and more in English (India), Hindi, Hinglish or Tamil. You write the cases; bundled scripts plan, validate, dedupe, report and export CSV.
 license: Apache-2.0
 ---
 

@@ -8,5 +8,5 @@
   "homepage": "https://testvoiceai.live",
   "license": "Apache-2.0",
   "keywords": ["voice", "evals", "testing", "dataset", "voice-agent", "hinglish", "tamil", "hindi"],
-  "skills": ["./voice-eval-dataset"]
+  "skills": ["./skills/voice-eval-dataset"]
 }

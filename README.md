@@ -19,51 +19,65 @@ can be in English (India), Hindi, Hinglish or Tamil.
 Output is `evals.jsonl`, one case per line, with both a `caller_goal` (for
 adaptive user simulators) and scripted `turns` (for deterministic replay), so
 it works with any voice test runner. See
-[`references/schema.md`](voice-eval-dataset/references/schema.md). A CSV copy
+[`references/schema.md`](skills/voice-eval-dataset/references/schema.md). A CSV copy
 (`evals.csv`, one case per row) can be exported for spreadsheets and review.
 
 ## Install
 
 You need Python 3.10 or newer on your PATH.
 
-### Claude Code
+### Quick install (Claude Code, Codex and other agents)
+
+With the [skills CLI](https://skills.sh):
+
+```bash
+npx skills add Impulse-Eval/voice-eval-dataset
+```
+
+Install for specific agents only, without prompts:
+
+```bash
+npx skills add Impulse-Eval/voice-eval-dataset -a claude-code -a codex -y
+```
+
+### Claude Code (manual)
 
 Copy the skill folder into your personal skills directory:
 
 ```bash
-git clone https://github.com/<owner>/voice-eval-dataset.git
+git clone https://github.com/Impulse-Eval/voice-eval-dataset.git
 mkdir -p ~/.claude/skills
-cp -r voice-eval-dataset/voice-eval-dataset ~/.claude/skills/
+cp -r voice-eval-dataset/skills/voice-eval-dataset ~/.claude/skills/
 ```
 
 On Windows (PowerShell):
 
 ```powershell
 New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
-Copy-Item -Recurse voice-eval-dataset\voice-eval-dataset "$HOME\.claude\skills\"
+Copy-Item -Recurse voice-eval-dataset\skills\voice-eval-dataset "$HOME\.claude\skills\"
 ```
 
 Or install it as a plugin from this repository's marketplace, inside Claude Code:
 
 ```
-/plugin marketplace add <owner>/voice-eval-dataset
+/plugin marketplace add Impulse-Eval/voice-eval-dataset
 /plugin install voice-eval-dataset@voice-evals
 ```
 
-### Codex
+### Codex (manual)
 
 Codex reads user skills from `~/.agents/skills/`:
 
 ```bash
 mkdir -p ~/.agents/skills
-cp -r voice-eval-dataset/voice-eval-dataset ~/.agents/skills/
+cp -r voice-eval-dataset/skills/voice-eval-dataset ~/.agents/skills/
 ```
 
 On Windows (PowerShell):
 
 ```powershell
 New-Item -ItemType Directory -Force "$HOME\.agents\skills" | Out-Null
-Copy-Item -Recurse voice-eval-dataset\voice-eval-dataset "$HOME\.agents\skills\"
+Copy-Item -Recurse voice-eval-dataset\skills\voice-eval-dataset "$HOME\.agents\skills\"
 ```
 
 Restart the agent after installing so it picks up the new skill. (Older Codex
@@ -88,12 +102,12 @@ You get `evals.jsonl`, `plan.json`, `report.md`, and `evals.csv` (the same
 cases as a spreadsheet).
 
 To see a finished run first, look at
-[`examples/mock-interview/`](voice-eval-dataset/examples/mock-interview/): a
+[`examples/mock-interview/`](skills/voice-eval-dataset/examples/mock-interview/): a
 mock-interview voice coach prompt, its tools, the plan, 50 cases and the
 report. You can re-run the checks yourself:
 
 ```bash
-cd voice-eval-dataset/examples/mock-interview
+cd skills/voice-eval-dataset/examples/mock-interview
 python ../../scripts/validate.py evals.jsonl --tools tools.json --plan plan.json
 python ../../scripts/dedupe.py evals.jsonl --dry-run
 python ../../scripts/report.py evals.jsonl --plan plan.json --tools tools.json
@@ -143,13 +157,13 @@ python -m unittest discover -s tests -v
 Repository layout:
 
 ```
-voice-eval-dataset/        the skill (copy this folder to install)
+skills/voice-eval-dataset/    the skill (copy this folder to install)
   SKILL.md
-  scripts/                 plan.py, validate.py, dedupe.py, report.py, export_csv.py
-  references/              schema.md, failure-types.md
-  examples/mock-interview/ sample prompt, tools, plan, 50 cases (JSONL + CSV), report
-tests/                     unittest suite
-.claude-plugin/            plugin.json, marketplace.json
+  scripts/                    plan.py, validate.py, dedupe.py, report.py, export_csv.py
+  references/                 schema.md, failure-types.md
+  examples/mock-interview/    sample prompt, tools, plan, 50 cases (JSONL + CSV), report
+tests/                        unittest suite
+.claude-plugin/               plugin.json, marketplace.json
 ```
 
 ## License
