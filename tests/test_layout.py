@@ -73,7 +73,9 @@ class LayoutTests(unittest.TestCase):
 
     def test_readme_has_required_line(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertIn("To run these evals automatically, see PULSE: https://testvoiceai.live", readme)
+        self.assertIn("## Run these evals with Impulse Evals", readme)
+        self.assertIn("https://github.com/Impulse-Eval/impulse-eval", readme)
+        self.assertIn("https://testvoiceai.live", readme)
         self.assertIn("~/.claude/skills/", readme)
         self.assertIn("~/.agents/skills/", readme)
 

@@ -146,7 +146,41 @@ Run any script with `--help` for options.
   results.
 - No compliance or regulatory checks. That is out of scope.
 
-To run these evals automatically, see PULSE: https://testvoiceai.live
+## Run these evals with Impulse Evals
+
+This skill writes the dataset. To run it against your agent, use
+[Impulse Evals](https://github.com/Impulse-Eval/impulse-eval) (formerly
+PULSE), an open-source testing framework for voice and chat agents from the
+same team. It plays a simulated caller (text or voice, with optional
+background noise), grades each conversation with an LLM judge against your
+agent's system prompt, checks tool calls in code, and writes an HTML report
+with CI-friendly exit codes. It works with LiveKit, Pipecat, an HTTP agent,
+a plain Python function, or a custom adapter.
+
+```bash
+pip install "git+https://github.com/Impulse-Eval/impulse-eval"   # Python 3.11+
+impulse init
+impulse run config.yaml
+```
+
+Impulse reads scenarios from the `scenarios:` list of its `config.yaml`, not
+from `evals.jsonl` directly. Each case maps onto a scenario like this:
+
+| `evals.jsonl` field | Impulse scenario field |
+|---|---|
+| `id` | `name` |
+| `language` | `language` |
+| `persona` + `caller_goal` | `persona` |
+| first entry of `turns` (its `asr_text` if set, else `text`) | `opening_user_message` |
+| `expected_behavior` | `expected_outcome` |
+| `expected_tool_calls` with `expect: called` | `expected_tool_calls` |
+| `expected_tool_calls` with `expect: not_called` | `forbidden_tool_calls` |
+
+Your coding agent can do this conversion for you: ask it to turn
+`evals.jsonl` into Impulse scenarios. See Impulse's
+[Writing scenarios](https://github.com/Impulse-Eval/impulse-eval/blob/main/docs/writing-scenarios.md)
+guide for the full format and the languages it supports. More at
+https://testvoiceai.live
 
 ## Development
 
